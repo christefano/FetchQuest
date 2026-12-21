@@ -9,7 +9,14 @@
 2. Reload PHP-FPM if OPcache is on and the plugin doesn't show up since OPcache can serve the old copy for a few minutes.
 3. Open any board and hover over a link. Clicking it swaps the page in without a full reload.
 
-There's nothing to configure. [INSTALL.md](INSTALL.md) covers the requirements, removal, updating, and conflicts.
+There's nothing to configure beyond the cache window below. [INSTALL.md](INSTALL.md) covers the requirements, removal, updating, and conflicts.
+
+An admin sees a small "FQ hits/misses" badge in the bottom-right corner of every page. It counts clicks that used a held prefetched page against clicks that didn't, so you can tell at a glance whether prefetch is actually swapping pages on a given install. The count resets on a full page load and is never shown to anyone but an admin.
+
+
+## Settings
+
+*Settings -> FetchQuest* (admins only) has two fields: how many hovered pages the cache holds at once (1 to 20, default 5) and how many seconds a held page stays usable before it needs a fresh fetch (5 to 300, default 30). Prefetching itself can't be turned off here — it's always on. "Configurable" means the cache's size and duration are adjustable, not that prefetching has a switch; the README called this "nothing to configure" before this page existed, and that's what's changed.
 
 
 ## Speed tests
@@ -42,6 +49,7 @@ The filter is a deny list followed by an allow list (`isPrefetchable` in `Assets
 - Any URL with a `csrf_token`, `token`, `force`, `confirm`, or `redirect` parameter.
 - Any action that starts with `remove`, `close`, `open`, `disable`, `enable`, `duplicate`, `logout`, `delete`, `confirm`, `move`, and similar.
 - Links with `target`, `download`, `rel=nofollow`, a `js-*` class (modals, submit buttons, dropdowns), or `data-href`.
+- Links marked `data-no-prefetch`. Add this attribute to a link that's expensive to load server-side and shouldn't be hovered-prefetched even though it matches the allow list. A link like this is never counted as a "miss" in the debug badge — it's skipped the same way any other non-prefetchable link is.
 - Other origins, other ports, and non-GET forms.
 - Any controller or path not on the allow list (boards, lists, task pages, dashboards, overviews, search, and user pages).
 
